@@ -2,8 +2,9 @@
 #include <time.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
 
-
+#define MAX_PLAYERS 200
 struct Player
 {
     int id;
@@ -18,68 +19,57 @@ struct Player
 };
 
 
-struct Player p[200];
-
+struct Player p[MAX_PLAYERS];
 int playerCount = 0;
-time_t now;  
+//time_t now;  
 
-//srand(time(NULL));
 
-void DisplayPlayers(){
- if (playerCount == 0) {
-        printf("\nNo players available!\n");
-        return;
-    }
-
-    printf("\n--- All Players ---\n");
-
-    for (int i = 0; i < playerCount; i++) {
-        printf("\nPlayer %d:\n", i + 1);
-        printf("ID              : %d\n", p[i].id);
-        printf("Name            : %s\n", p[i].name);
-        printf("Last Name       : %s\n", p[i].lastname);
-        printf("Jersey Number   : %d\n", p[i].jerseyNumber);
-        printf("Position        : %s\n", p[i].position);
-        printf("Age             : %d\n", p[i].age);
-        printf("Goals           : %d\n", p[i].goals);
-        printf("Status          : %s\n", p[i].status);
-        printf("Registration    : %s", ctime(&p[i].registrationDate)); 
-    }
+void toLowerCase(char str[]) {
+    for (int i = 0; str[i]; i++) str[i] = tolower(str[i]);
 }
-
+int generateUniqueId(){
+    static int lastId = 10000000;
+    return lastId++;
+}
+//srand(time(NULL));
 void AddPlayers(){
 
-    int plyrs;
+    if (playerCount >= MAX_PLAYERS)
+    {
+        printf("Player limit reached. Cannot add more players.\n");
+        return;
+    }
+    
+    int n;
 
     printf("Enter how many player you want to enter : ");
-    scanf("%d",&plyrs);
+    scanf("%d",&n);
     getchar();
 
-    if (plyrs == 0 )
-    {
-        printf("you need to entre at list one player !");
+    if (n <= 0) {
+        printf(" You must add at least one player!\n");
         return;
     }
 
-    for (int i = 0; i < plyrs; i++)
+    for (int i = 0; i < n; i++)
     {
 
-        printf("the player number #%d",i+1);
+         printf("\n--- Adding player #%d ---\n", i + 1);
 
         //id
-        p[playerCount].id = 10000000 + rand() % 90000000;
+        p[playerCount].id = generateUniqueId();
     
         //name
-        getchar();
         printf("Enter the name : ");
         fgets(p[playerCount].name,30,stdin);
         p[playerCount].name[strcspn(p[playerCount].name, "\n")]= '\0';
+
     
         //last name
-        printf("Enter the lastname : ");
+        printf("Enter the last name : ");
         fgets(p[playerCount].lastname,30,stdin);
         p[playerCount].lastname[strcspn(p[playerCount].lastname, "\n")]= '\0';
-    
+
         //jersey number
         printf("Enter the jersey Number: ");
         scanf("%d",&p[playerCount].jerseyNumber);
@@ -90,6 +80,7 @@ void AddPlayers(){
         printf("Enter the postion  (goalkeeper|defender|midfielder|strike) : ");
         fgets(p[playerCount].position,30,stdin);
         p[playerCount].position[strcspn(p[playerCount].position, "\n")]= '\0';
+        toLowerCase(p[playerCount].position); 
     
     
         //age
@@ -107,23 +98,46 @@ void AddPlayers(){
         printf("Enter the Status  (starter|substitute) : ");
         fgets(p[playerCount].status,30,stdin);
         p[playerCount].status[strcspn(p[playerCount].status, "\n")]= '\0';
-    
-    
+        toLowerCase(p[playerCount].status);
+
+
         //registration date
          p[playerCount].registrationDate = time(NULL);
     
     
         playerCount++;
+        printf("Player added successfully!\n");
         
     }
 }
 
+void DisplayPlayers(){
+ if (playerCount == 0) {
+        printf("\n No players available!\n");
+        return;
+    }
+
+    printf("\n--- All Players (%d total) ---\n", playerCount);
+
+    for (int i = 0; i < playerCount; i++) {
+        printf("\nPlayer #%d:\n", i + 1);
+        printf("ID              : %d\n", p[i].id);
+        printf("Name            : %s %s\n", p[i].name, p[i].lastname);
+        printf("Jersey Number   : %d\n", p[i].jerseyNumber);
+        printf("Position        : %s\n", p[i].position);
+        printf("Age             : %d\n", p[i].age);
+        printf("Goals           : %d\n", p[i].goals);
+        printf("Status          : %s\n", p[i].status);
+        printf("Registration    : %s", ctime(&p[i].registrationDate)); 
+    }
+}
+
+
 //sort by the age
 void SortPlayersByAge(){  
-    int temp;
     for (int i = 0; i < playerCount - 1; i++)
     {
-        for (int j = 0; j < playerCount - 1; j++)
+        for (int j = 0; j < playerCount - i - 1; j++)
         {
             if (p[j].age > p[j+1].age)
             {
@@ -185,6 +199,8 @@ void SortPlayersByPosition(){
 void updatePlayer(){
     int searchplayer;
     int found = 0;
+    
+
 
     printf("enter the ID of the player you want to edit : ");
     scanf("%d",&searchplayer);
@@ -194,17 +210,38 @@ void updatePlayer(){
     {
         if (p[i].id == searchplayer)
         {
-            printf("Enter the new postion of the player :");
-            fgets(p[i].position,30,stdin);
-            p[i].position[strcspn(p[i].position, "\n")] = '\0';
-
-            printf("Enter the new age of the player :");
-            scanf("%d",&p[i].age);
+            int choice;
+            printf("Do you want to update position?\n1. Yes\n2. No\nChoice: ");
+            scanf("%d",&choice);
             getchar();
-
-            printf("Enter the new goals scored by the player :");
-            scanf("%d",&p[i].goals);
+            if (choice == 1)
+            {
+                printf("Enter the new postion of the player :");
+                fgets(p[i].position,30,stdin);
+                p[i].position[strcspn(p[i].position, "\n")] = '\0'; 
+                toLowerCase(p[i].position);
+            }
+            
+            printf("Do you want to update age?\n1. Yes\n2. No\nChoice: ");
+            scanf("%d",&choice);
             getchar();
+            if (choice == 1)
+            {
+                printf("Enter the new age of the player :");
+                scanf("%d",&p[i].age);
+                getchar();
+            }
+
+            printf("Do you want to update goals?\n1. Yes\n2. No\nChoice: ");
+            scanf("%d",&choice);
+            getchar();
+            if (choice == 1)
+            {
+                printf("Enter the new numbers of goals scored by the player :");
+                scanf("%d",&p[i].goals);
+                getchar();
+
+            }
 
             printf("Player with ID %d updated successfully.\n", searchplayer);
             found = 1;
@@ -232,14 +269,11 @@ void deletePlayer(){
     {
         if (p[i].id == searchplayer)
         {
-            for (int i = 0; i < playerCount; i++)
+            for (int j = i; j < playerCount - 1; j++)
             {
-                for (int j = i; j < playerCount - 1; j++)
-                {
-                    p[j] = p[j + 1]; 
-                }
-                
+                p[j] = p[j + 1]; 
             }
+
             playerCount--;
             found = 1;
             printf("Player with ID %d deleted successfully. \n",searchplayer);
@@ -254,111 +288,102 @@ void deletePlayer(){
     } 
 }
 
+
+void PrintPlayer(struct Player p) {
+    printf("\n--- Player Found ---\n");
+    printf("ID              : %d\n", p.id);
+    printf("Name            : %s\n", p.name);
+    printf("Last Name       : %s\n", p.lastname);
+    printf("Jersey Number   : %d\n", p.jerseyNumber);
+    printf("Position        : %s\n", p.position);
+    printf("Age             : %d\n", p.age);
+    printf("Goals           : %d\n", p.goals);
+    printf("Status          : %s\n", p.status);
+    printf("Registration    : %s", ctime(&p.registrationDate));
+}
+
 //Recherche player
 void SearchPlayer(){
-   int choicesearching;
+   int choice;
 
-   printf("1.searching by Id \n");
-   printf("2.searching by Name \n");
+    printf("1. Search by ID\n");
+    printf("2. Search by Name\n");
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+    getchar();
+    int found = 0;
 
-   printf("Enter : ");
-   scanf("%d",&choicesearching);
-   getchar();
-
-   if (choicesearching == 1)
+   if (choice == 1)
    {
-   int SearchId;
-   int found = 0;
-
-    printf("enter the ID of the player you're searching for : ");
-    scanf("%d",&SearchId);
-    getchar();
+       int id;
+       printf("Enter the ID of the player you're searching for: ");
+       scanf("%d", &id);
+       getchar();
 
     for (int i = 0; i < playerCount; i++)
     {
-        if (p[i].id == SearchId)
+        if (p[i].id == id)
         {
-            printf("\nThe Player found\n");
-            printf("ID              : %d\n", p[i].id);
-            printf("Name            : %s\n", p[i].name);
-            printf("Last Name       : %s\n", p[i].lastname);
-            printf("Jersey Number   : %d\n", p[i].jerseyNumber);
-            printf("Position        : %s\n", p[i].position);
-            printf("Age             : %d\n", p[i].age);
-            printf("Goals           : %d\n", p[i].goals);
-            printf("Status          : %s\n", p[i].status);
-            printf("Registration    : %s", ctime(&p[i].registrationDate));
-            
+            PrintPlayer(p[i]);
             found = 1;
+            break;
         }
         
     }
-    if(!found){
-        printf("the player not found!");
-    }
 
-   }else if(choicesearching == 2){
+   }else if(choice == 2){
 
-   char SearchName[30];
-   int found = 0;
-
+    char name[30];
     printf("Enter the name of the player you're searching for : ");
-    fgets(SearchName,30,stdin);
-    SearchName[strcspn(SearchName,"\n")] = '\0';
-    getchar();
+    fgets(name,30,stdin);
+    name[strcspn(name,"\n")] = '\0';
+    toLowerCase(name);
 
     for (int i = 0; i < playerCount; i++)
     {
-        if (strcmp(p[i].name, SearchName) == 0)
+        char tempName[30];
+        strcpy(tempName, p[i].name);
+        toLowerCase(tempName);
+        if (strcmp(tempName, name) == 0)
         {
-            printf("\nThe Player found\n");
-            printf("ID              : %d\n", p[i].id);
-            printf("Name            : %s\n", p[i].name);
-            printf("Last Name       : %s\n", p[i].lastname);
-            printf("Jersey Number   : %d\n", p[i].jerseyNumber);
-            printf("Position        : %s\n", p[i].position);
-            printf("Age             : %d\n", p[i].age);
-            printf("Goals           : %d\n", p[i].goals);
-            printf("Status          : %s\n", p[i].status);
-            printf("Registration    : %s", ctime(&p[i].registrationDate));
-            
+            PrintPlayer(p[i]);
             found = 1;
         }
         
     }
-    if(!found){
-        printf("the player not found!\n");
-    }
-   }
+}
+if(!found){
+    printf("the player not found!\n");
+}
    
 }
 
-int calculateAverage(){
+//average age of players
+double  calculateAverage(){
+    if (playerCount == 0) {
+        return 0.0; 
+    }
     int sum = 0;
-    int avg;
-
     for (int i = 0; i < playerCount; i++)
     {
         sum +=p[i].age;
     }
 
-    avg = sum / playerCount;
-    return avg;
+    return (double)sum / playerCount;
 }
-void highScoring(){
-    int numbergoal;
+
+
+//players who scored more than a certain number of goals
+void HighScoringPlayers(int threshold){
     int found = 0;
 
-    printf("\n");
-    printf("Enter the number of the goals : ");
-    scanf("%d",&numbergoal);
-
+    printf("\nPlayers who scored more than %d goals:\n", threshold);
 
     for (int i = 0; i < playerCount; i++)
     {
-        if (p[i].goals > numbergoal)
+        if (p[i].goals > threshold)
         {
-            printf("the player Score more then %d is %s\n",numbergoal, p[i].name );
+            printf(" - %s %s (%d goals)\n", p[i].name, p[i].lastname, p[i].goals);
             found = 1;
         }
         
@@ -366,26 +391,30 @@ void highScoring(){
 
     if (!found)
     {
-        printf("There No player Score More than %d goals\n",numbergoal);
+        printf("No player scored more than %d goals.\n", threshold);
     }
 
 }
-void highgoals(){
-    int max;
 
-    max = 0;
+//the player with the most goals
+void TopScorer(){
+    if (playerCount == 0) {
+        printf("No players available.\n");
+        return;
+    }
+    int maxIndex = 0;
     for (int i = 1; i < playerCount; i++)
     {
-        if (p[max].goals < p[i].goals)
+        if (p[i].goals > p[maxIndex].goals)
         {
-            max = i;
+            maxIndex = i;
         }
     }
 
-    printf("the player with the More goals is : %s\n",p[max].name);
+    printf("Top scorer: %s %s with %d goals.\n", p[maxIndex].name, p[maxIndex].lastname, p[maxIndex].goals);
     
 }
-
+// the younger and oldre player
 void MinMaxAge(){
     int min = 0, max = 0;
     for (int i = 1; i < playerCount; i++)
@@ -403,78 +432,88 @@ void MinMaxAge(){
     printf("the younger player on the team : %s\n",p[min].name);
     printf("the older player on the team : %s\n",p[max].name);
 }
-void Statistics(){
 
-    int average = calculateAverage();
-    printf("\nStatistics\n");
-    printf("total number of players in the team : %d\n",playerCount); 
-    printf("the average age of players in the team : %d\n",average);
-    highScoring();
-    highgoals();
+
+void Statistics(){
+    if (playerCount == 0) {
+        printf("No players available.\n");
+        return;
+    }
+
+    double average = calculateAverage();
+    printf("\n--- Team Statistics ---\n");
+    printf("Total players       : %d\n", playerCount);
+    printf("Average age         : %.2f\n", average);
+
+    int goalThreshold = 5;
+
+    HighScoringPlayers(goalThreshold);
+    TopScorer();
     MinMaxAge();
 }
 
 
 int main() {
-
-
     int choice;
     int choicesorting;
+
+
     while (1)
     {
         printf("\n Menu \n");
         printf("----------------\n");
         printf("1. Display players\n");
-        printf("2. Create player\n");\
-        printf("3. update player\n");
-        printf("4. delete player\n");
-        printf("5. search player\n");
+        printf("2. Create player\n");
+        printf("3. Update player\n");
+        printf("4. Delete player\n");
+        printf("5. Search player\n");
         printf("6. Statistics\n");
         printf("7. Exit\n");
 
-        printf("enter your choice : ");
-        scanf("%d",&choice);
-
+        printf("Enter your choice : ");
+        if (scanf("%d",&choice)  != 1)
+        {
+            printf("Invalid input! Please enter a numbr.\n");
+            while (getchar() != '\n');
+            continue;
+        }
+        
 
         switch (choice)
         {
         case 1:
-            printf("1.Display on order age \n");
-            printf("2.Display on order name \n");
-            printf("3.Display on order postion \n");
+            printf("1.Display by age \n2. Display by name\n3. Display by postion\n");
             printf("enter your choice : ");
-            scanf("%d", &choicesorting);
-            getchar();
-
-            if (choicesorting == 1) {
-                SortPlayersByAge();
-            } else if (choicesorting == 2) {
-                SortPlayersByName();
-            } else {
-                SortPlayersByPosition();
+            if (scanf("%d",&choicesorting) != 1)
+            {
+                printf("Invalide input!\n");
+                while (getchar() != '\n');
+                continue;
             }
+            getchar(); // consume newline
+            
 
-            DisplayPlayers(); 
+            switch (choicesorting)
+            {
+                case 1: SortPlayersByAge(); break;
+                case 2: SortPlayersByName(); break;
+                case 3: SortPlayersByPosition(); break;
+                default: printf("Invalid sorting choice!\n"); break;
+
+            }
+            DisplayPlayers();
             break;
-        case 2:
-            AddPlayers();
-            break;
-        case 3:
-            updatePlayer();
-            break;
-        case 4:
-            deletePlayer();
-            break;
-        case 5:
-            SearchPlayer();
-            break;
-        case 6:
-            Statistics();
-            break;
+
+        case 2: AddPlayers(); break;
+        case 3: updatePlayer(); break;
+        case 4: deletePlayer(); break;
+        case 5: SearchPlayer(); break;
+        case 6: Statistics(); break;
         case 7:
             printf("Exiting program.\n");
             return 0;
         default:
+            printf("Invalid choice!Please try again.\n");
             break;
         }
 
@@ -495,6 +534,14 @@ int main() {
 
 // > 0 if the first string is lexicographically greater than the second.
 
+
+
+
+// scanf("%d", &choice) → fails, returns 0
+
+// while(getchar() != '\n'); → removes a, b, c, and \n from buffer
+
+// Next scanf will now wait for fresh input from the user
 
 
 

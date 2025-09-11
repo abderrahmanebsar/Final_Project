@@ -27,6 +27,7 @@ int playerCount = 0;
 void toLowerCase(char str[]) {
     for (int i = 0; str[i]; i++) str[i] = tolower(str[i]);
 }
+
 int generateUniqueId(){
     static int lastId = 10000000;
     return lastId++;
@@ -482,7 +483,7 @@ int main() {
         switch (choice)
         {
         case 1:
-            printf("1.Display by age \n2. Display by name\n3. Display by postion\n");
+            printf("1. Display by age \n2. Display by name\n3. Display by postion\n");
             printf("enter your choice : ");
             if (scanf("%d",&choicesorting) != 1)
             {
@@ -516,10 +517,7 @@ int main() {
             printf("Invalid choice!Please try again.\n");
             break;
         }
-
-
-    }
-    
+    }    
 }
 
 
